@@ -371,7 +371,7 @@
   <div class="top-actions">
     <button class="icon-btn hide-when-clean" id="btn-music">🎹 卡农钢琴曲</button>
     <button class="icon-btn hide-when-clean" id="btn-sky" title="一键切换 4 套梦幻星空背景">🌌 换星空</button>
-    <button class="icon-btn hide-when-clean" id="btn-tvc" title="自动游玩并录制 45 秒高清 TVC 视频">🎬 录45s</button>
+    <button class="icon-btn hide-when-clean" id="btn-tvc" title="自动游玩并录制 30 秒高清实机 TVC 视频">🎬 录30s</button>
     <button class="icon-btn hide-when-clean" id="btn-snow">🌸 樱花雪</button>
     <button class="icon-btn hide-when-clean" id="btn-gesture">✋ 隔空手势</button>
     <button class="icon-btn hide-when-clean" id="btn-custom">💌 专属定制</button>
@@ -3038,19 +3038,18 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'Candy_Christmas_TVC_45s.webm';
+          a.download = 'Candy_Christmas_Promo_30s.webm';
           document.body.appendChild(a);
           a.click();
           a.remove();
           window.__tvcDone = true;
           document.body.dataset.tvcDone = 'true';
-          if (tvcBtn) { tvcBtn.classList.remove('active'); tvcBtn.textContent = '🎬 录45s'; }
-          // 恢复自适应画幅
+          if (tvcBtn) { tvcBtn.classList.remove('active'); tvcBtn.textContent = '🎬 录30s'; }
           camera.aspect = window.innerWidth / window.innerHeight;
           camera.updateProjectionMatrix();
           renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
           renderer.setSize(window.innerWidth, window.innerHeight);
-          showToast('🎬 45 秒高清 TVC 视频已录制完成并下载！');
+          showToast('🎬 30 秒实机高清 TVC 已录制完成并下载！');
           resolve(blob.size);
         };
       });
@@ -3058,55 +3057,49 @@
       window.__tvcDone = false;
       recorder.start(500);
 
-      // —— 6 幕 45 秒 TVC 导演脚本 ——
+      // —— 6 幕紧凑高能 31 秒真·实机 TVC 导演脚本（涵盖照片树 + 软糖树 + 软糖大爱心 + 宇宙画廊 + I♥U 满屏烟花）——
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const clickEl = (id) => { const el = document.getElementById(id); if (el) el.click(); };
 
-      // 0s: 点亮进入 + 电影级高空俯冲运镜 + 卡农钢琴曲 + 首轮满屏糖果烟花
+      // 0~5.5s: 步入世界 + 2.2s 高空俯冲运镜 + 65张照片圣诞树 + 活体三角钢琴飘音符 + 卡农响起
       clickEl('enter-btn');
-      await wait(6500);
+      await wait(5500);
 
-      // 6.5s: 加速优雅环绕巡礼 + 触发钢琴弹奏乐句
-      controls.autoRotateSpeed = 1.25;
+      // 5.5~11s: 一键变形「🍬 草莓细砂糖软糖圣诞树」+ 触发钢琴乐句与星空切换展示
+      controls.autoRotateSpeed = 1.05;
+      setMode('candyTree');
       playPianoPhrase([523.25, 659.25, 783.99, 1046.5, 987.77, 783.99]);
-      spawnCandyExplosion(new THREE.Vector3(9.2, GROUND_Y + 4.5, 3.4), 26, 0.9);
-      await wait(6500);
+      await wait(3200);
+      clickEl('btn-sky'); // 切极光/深黑展示星空变化
+      await wait(2300);
 
-      // 13s: 依次切换 4 套梦幻星空背景展示
-      clickEl('btn-sky'); // 纯净深黑钻星
-      await wait(2600);
-      clickEl('btn-sky'); // 极光冰雪星夜
-      await wait(2600);
-      clickEl('btn-sky'); // 蜜桃暮光星海
-      await wait(2600);
-      clickEl('btn-sky'); // 回到蓝莓樱花星云
-      await wait(1200);
-
-      // 22s: 变形「💖 樱花软糖心」
-      controls.autoRotateSpeed = 0.85;
+      // 11~16s: 一键变形「💖 3D 软糖跳动大爱心」+ 切回新海诚钻石银河
+      clickEl('btn-sky');
+      clickEl('btn-sky');
+      clickEl('btn-sky'); // 回到新海诚钻石银河
+      controls.autoRotateSpeed = 0.75;
       setMode('heart');
-      await wait(4500);
+      await wait(5000);
 
-      // 26.5s: 变形「🌌 猫狗心形墙」展示高清萌宠与钢琴艺术拍立得
-      controls.autoRotateSpeed = 0.32;
+      // 16~20.5s: 一键展开「🌌 65张宇宙艺术画廊」
+      controls.autoRotateSpeed = 0.48;
       setMode('galaxy');
       await wait(4500);
 
-      // 31s: 终极高潮「✨ 立体告白字 I ♥ U」+ 连环满屏 3D 糖果烟花大爆发
+      // 20.5~26.5s: 终极高潮「✨ I ♥ U 立体告白字」+ 两轮连环满屏 3D 糖果烟花大爆发
       controls.autoRotateSpeed = 0.16;
       setMode('text');
-      await wait(3200);
+      await wait(2800);
       launchFullScreenCandyFireworks();
-      await wait(3800);
+      await wait(3200);
 
-      // 38s: 回归「🎄 糖果圣诞树」+ 盛大谢幕满屏糖果烟花 + 缓慢优雅环绕收尾
+      // 26.5~31.5s: 回归「🎄 照片圣诞树」+ 盛大谢幕满屏烟花收尾
       controls.autoRotateSpeed = 0.72;
       setMode('tree');
-      await wait(1800);
+      await wait(1600);
       launchFullScreenCandyFireworks();
-      await wait(5200);
+      await wait(3400);
 
-      // 45s: 停止录制并导出下载
       recorder.stop();
       return await donePromise;
     };
