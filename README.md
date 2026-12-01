@@ -3,7 +3,7 @@
 # 🎄 Candy Wonderland · 3D 童话糖果圣诞树（For Christy）
 
 **献给钢琴表演艺术生 Christy 的纯 WebGL 浪漫 3D 交互童话宇宙**  
-*照片圣诞树 × 2,400 颗细砂糖软糖圣诞树 · 活体 3D 粉色三角钢琴 · 泡泡玛特盲盒宇宙 · 满屏实体糖果烟花*
+*照片圣诞树 × 软糖圣诞树 × 抖音爆款黑金流光树 · 活体 3D 粉色三角钢琴 · 泡泡玛特盲盒宇宙 · 满屏实体糖果烟花*
 
 [![Live Demo](https://img.shields.io/badge/🎮_在线直接体验-GitHub_Pages-ff7eb3?style=for-the-badge)](https://lecasnocu-glitch.github.io/candy-christmas-christy/)
 [![Online PPT](https://img.shields.io/badge/🎬_在线路演_PPT-高定交互演示-b87dff?style=for-the-badge)](https://lecasnocu-glitch.github.io/candy-christmas-christy/ppt.html)
@@ -39,12 +39,12 @@
 
 > 以下全部截图均为本作品在 `1280×720` 分辨率下的真实浏览器 WebGL 实时渲染截图。
 
-### 1. 双圣诞树一键互变：照片圣诞树 × 软糖圣诞树
+### 1. 三大圣诞树一键互变：照片树 × 软糖树 × 黑金流光树
 
-| 🎄 65 张香槟金边拍立得照片圣诞树 | 🍬 2,400 颗草莓细砂糖软糖圣诞树 |
-| :---: | :---: |
-| ![照片圣诞树实机截图](./shot_photo_tree.png) | ![软糖圣诞树实机截图](./shot_candy_tree.png) |
-| 8 层黄金圆锥结构，哑光香槟金边零反光，支持点击「📷 换合照」一键替换专属照片 | 细砂糖凹凸微闪材质 + 法式夹心马卡龙 + 珍珠糖 + 软糖小爱心，温润零过曝 |
+| 🎄 65 张拍立得照片圣诞树 | 🍬 2,400 颗细砂糖软糖圣诞树 | 🌟 黑金奢华流光圣诞树 |
+| :---: | :---: | :---: |
+| ![照片圣诞树实机截图](./shot_photo_tree.png) | ![软糖圣诞树实机截图](./shot_candy_tree.png) | ![黑金流光圣诞树实机截图](./shot_luxury_tree.png) |
+| 8 层黄金圆锥拍立得树，哑光香槟金边零反光，支持「📷 换合照」 | 细砂糖凹凸微闪材质 + 法式夹心马卡龙 + 珍珠糖 + 软糖爱心 | 1,100 枚香槟金/祖母绿金属礼盒 + 9,000 颗流光粒子 + 3D 五角星 |
 
 ### 2. 浪漫交互双形态：3D 跳动大爱心 × 360° 宇宙画廊
 

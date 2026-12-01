@@ -389,6 +389,7 @@
   <nav class="control-dock" aria-label="童话糖果世界交互控制栏">
     <button class="dock-btn active" data-mode="tree">🎄 照片圣诞树</button>
     <button class="dock-btn" data-mode="candyTree">🍬 软糖圣诞树</button>
+    <button class="dock-btn" data-mode="luxuryTree">🌟 黑金流光树</button>
     <button class="dock-btn" data-mode="heart">💖 软糖大爱心</button>
     <button class="dock-btn" data-mode="galaxy">🌌 宇宙画廊</button>
     <button class="dock-btn" data-mode="text">✨ 立体告白字</button>
@@ -499,18 +500,21 @@
      * =========================================================
      */
     const state = {
-      mode: 'tree',       // 'tree' | 'candyTree' | 'heart' | 'galaxy' | 'text'
+      mode: 'tree',       // 'tree' | 'candyTree' | 'luxuryTree' | 'heart' | 'galaxy' | 'text'
       entered: false,
       wTree: 1.0,
       wCandyTree: 0.0,
+      wLuxury: 0.0,
       wHeart: 0.0,
       wGalaxy: 0.0,
       wText: 0.0,
       tTree: 1.0,
       tCandyTree: 0.0,
+      tLuxury: 0.0,
       tHeart: 0.0,
       tGalaxy: 0.0,
       tText: 0.0,
+      prevSkyIdx: null,
       musicPlaying: false,
       musicPulse: 0.0,
       snowVisible: true,
@@ -2482,17 +2486,43 @@
       clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = '0.84'; }, 3500);
     }
 
+    function applySkyTheme(idx) {
+      currentSkyIdx = ((idx % SKY_THEMES.length) + SKY_THEMES.length) % SKY_THEMES.length;
+      const st = SKY_THEMES[currentSkyIdx];
+      skyMat.uniforms.uBase1.value.copy(st.base1);
+      skyMat.uniforms.uBase2.value.copy(st.base2);
+      skyMat.uniforms.uNeb1.value.copy(st.neb1);
+      skyMat.uniforms.uNeb2.value.copy(st.neb2);
+      skyMat.uniforms.uNeb3.value.copy(st.neb3);
+      skyMat.uniforms.uHoriz.value.copy(st.horiz);
+      skyMat.uniforms.uNebStrength.value = st.nebStrength;
+      scene.fog.color.setHex(st.fog);
+      return st;
+    }
+
     function setMode(mode) {
+      const wasLuxury = state.mode === 'luxuryTree';
       state.mode = mode;
       state.tTree = mode === 'tree' ? 1 : 0;
       state.tCandyTree = mode === 'candyTree' ? 1 : 0;
+      state.tLuxury = mode === 'luxuryTree' ? 1 : 0;
       state.tHeart = mode === 'heart' ? 1 : 0;
       state.tGalaxy = mode === 'galaxy' ? 1 : 0;
       state.tText = mode === 'text' ? 1 : 0;
 
+      // 进入黑金流光树自动切换深黑钻星夜空，切回其他形态时自动还原原星空
+      if (mode === 'luxuryTree' && !wasLuxury) {
+        state.prevSkyIdx = currentSkyIdx;
+        applySkyTheme(1);
+      } else if (mode !== 'luxuryTree' && wasLuxury && state.prevSkyIdx !== null) {
+        applySkyTheme(state.prevSkyIdx);
+        state.prevSkyIdx = null;
+      }
+
       document.querySelectorAll('.dock-btn[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
       if (mode === 'tree') { controls.autoRotateSpeed = 0.42; showToast('🎄 65 张高清香槟金边拍立得垒成的 3D 照片圣诞树'); }
       else if (mode === 'candyTree') { controls.autoRotateSpeed = 0.52; showToast('🍬 2,400 颗草莓细砂糖软糖珠珠拼成的 3D 糖果圣诞树'); }
+      else if (mode === 'luxuryTree') { controls.autoRotateSpeed = 0.55; showToast('🌟 黑金奢华流光圣诞树 · 1,100 枚金属礼盒与 9,000 颗流光星瀑'); }
       else if (mode === 'heart') { controls.autoRotateSpeed = 0.38; showToast('💖 满树草莓软糖珠珠为你聚成跳动的 3D 软糖大爱心'); }
       else if (mode === 'galaxy') { controls.autoRotateSpeed = 0.22; showToast('🌌 65 张照片展开成 360° 宇宙艺术画廊 · 点击任意照片放大'); }
       else if (mode === 'text') { controls.autoRotateSpeed = 0.1; launchFullScreenCandyFireworks(); showToast(`✨ 漫天糖果与星光为你拼出：${state.text3d}`); }
@@ -2509,16 +2539,7 @@
     });
     document.getElementById('btn-music').addEventListener('click', () => toggleMusic());
     document.getElementById('btn-sky').addEventListener('click', () => {
-      currentSkyIdx = (currentSkyIdx + 1) % SKY_THEMES.length;
-      const st = SKY_THEMES[currentSkyIdx];
-      skyMat.uniforms.uBase1.value.copy(st.base1);
-      skyMat.uniforms.uBase2.value.copy(st.base2);
-      skyMat.uniforms.uNeb1.value.copy(st.neb1);
-      skyMat.uniforms.uNeb2.value.copy(st.neb2);
-      skyMat.uniforms.uNeb3.value.copy(st.neb3);
-      skyMat.uniforms.uHoriz.value.copy(st.horiz);
-      skyMat.uniforms.uNebStrength.value = st.nebStrength;
-      scene.fog.color.setHex(st.fog);
+      const st = applySkyTheme(currentSkyIdx + 1);
       showToast(`🌌 已切换星空背景：${st.name}`);
     });
     document.getElementById('btn-firework').addEventListener('click', () => launchFullScreenCandyFireworks());
@@ -2724,6 +2745,244 @@
 
     /**
      * =========================================================
+     * 12.5 黑金奢华流光圣诞树（融合 Grand Luxury Tree + Winter Magic 2.0）
+     *      香槟金/深祖母绿/宝石红金属礼盒与拐杖糖 + 9,000 颗呼吸流光粒子 + 3D 五角星 + 升腾金焰余烬
+     * =========================================================
+     */
+    const luxuryGroup = new THREE.Group();
+    luxuryGroup.visible = false;
+    scene.add(luxuryGroup);
+
+    // 1. 红白条纹拐杖糖纹理
+    const luxCaneCanvas = document.createElement('canvas');
+    luxCaneCanvas.width = 128; luxCaneCanvas.height = 128;
+    const luxCaneCtx = luxCaneCanvas.getContext('2d');
+    luxCaneCtx.fillStyle = '#fff9f0'; luxCaneCtx.fillRect(0, 0, 128, 128);
+    luxCaneCtx.fillStyle = '#a80018';
+    luxCaneCtx.beginPath();
+    for (let i = -128; i < 256; i += 32) {
+      luxCaneCtx.moveTo(i, 0); luxCaneCtx.lineTo(i + 32, 128);
+      luxCaneCtx.lineTo(i + 16, 128); luxCaneCtx.lineTo(i - 16, 0);
+    }
+    luxCaneCtx.fill();
+    const luxCaneTex = new THREE.CanvasTexture(luxCaneCanvas);
+    luxCaneTex.colorSpace = THREE.SRGBColorSpace;
+    luxCaneTex.wrapS = luxCaneTex.wrapT = THREE.RepeatWrapping;
+    luxCaneTex.repeat.set(3, 3);
+
+    // 2. Grand Luxury 1,100 枚高金属度立体装饰（InstancedMesh 高性能合批）
+    const LUX_HEIGHT = 18.8;
+    const LUX_RADIUS = 6.6;
+    const LUX_BASE_Y = GROUND_Y + 0.6;
+
+    const luxBoxGeo = new THREE.BoxGeometry(0.46, 0.46, 0.46);
+    const luxSphereGeo = new THREE.SphereGeometry(0.32, 18, 18);
+    const luxCaneCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -0.45, 0), new THREE.Vector3(0, 0.28, 0),
+      new THREE.Vector3(0.1, 0.46, 0), new THREE.Vector3(0.28, 0.36, 0)
+    ]);
+    const luxCaneGeo = new THREE.TubeGeometry(luxCaneCurve, 14, 0.075, 8, false);
+
+    const luxGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xffd966, metalness: 0.96, roughness: 0.14, envMapIntensity: 1.9,
+      emissive: 0x553b00, emissiveIntensity: 0.38
+    });
+    const luxGreenMat = new THREE.MeshStandardMaterial({
+      color: 0x053816, metalness: 0.28, roughness: 0.58, envMapIntensity: 1.1,
+      emissive: 0x00260a, emissiveIntensity: 0.35
+    });
+    const luxRedMat = new THREE.MeshPhysicalMaterial({
+      color: 0xc2001d, metalness: 0.32, roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.08,
+      emissive: 0x4a000a, emissiveIntensity: 0.42
+    });
+    const luxCaneMat = new THREE.MeshStandardMaterial({ map: luxCaneTex, roughness: 0.32, metalness: 0.1 });
+
+    const luxSpecs = [
+      { geo: luxBoxGeo, mat: luxGreenMat, count: 400 },
+      { geo: luxBoxGeo, mat: luxGoldMat, count: 320 },
+      { geo: luxSphereGeo, mat: luxGoldMat, count: 240 },
+      { geo: luxSphereGeo, mat: luxRedMat, count: 95 },
+      { geo: luxCaneGeo, mat: luxCaneMat, count: 55 }
+    ];
+    const luxDummy = new THREE.Object3D();
+    for (const sp of luxSpecs) {
+      const im = new THREE.InstancedMesh(sp.geo, sp.mat, sp.count);
+      for (let i = 0; i < sp.count; i++) {
+        const t = Math.pow(Math.random(), 0.8);
+        const y = LUX_BASE_Y + t * LUX_HEIGHT;
+        const rm = Math.max(0.32, LUX_RADIUS * (1.0 - t));
+        const ang = t * 52 * Math.PI + Math.random() * Math.PI * 2;
+        const r = rm * (0.72 + Math.random() * 0.35);
+        luxDummy.position.set(Math.cos(ang) * r, y, Math.sin(ang) * r);
+        luxDummy.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+        const sc = 0.55 + Math.random() * 0.65;
+        luxDummy.scale.setScalar(sc);
+        luxDummy.updateMatrix();
+        im.setMatrixAt(i, luxDummy.matrix);
+      }
+      im.instanceMatrix.needsUpdate = true;
+      luxuryGroup.add(im);
+    }
+
+    // 3. Winter Magic 2.0 璀璨流光粒子星瀑（9,000 颗呼吸闪烁着色器粒子）
+    const LUX_PCOUNT = 9000;
+    const luxPPos = new Float32Array(LUX_PCOUNT * 3);
+    const luxPCol = new Float32Array(LUX_PCOUNT * 3);
+    const luxPSize = new Float32Array(LUX_PCOUNT);
+    const luxPType = new Float32Array(LUX_PCOUNT);
+    const luxC = new THREE.Color();
+
+    for (let i = 0; i < LUX_PCOUNT; i++) {
+      const frac = i / LUX_PCOUNT;
+      const y = LUX_BASE_Y + frac * LUX_HEIGHT;
+      const rBase = (1.0 - frac) * (LUX_RADIUS * 1.12);
+      const angle = i * 0.21;
+      const r = rBase * Math.sqrt(0.18 + 0.82 * Math.random());
+      luxPPos[i * 3] = Math.cos(angle) * r;
+      luxPPos[i * 3 + 1] = y;
+      luxPPos[i * 3 + 2] = Math.sin(angle) * r;
+
+      const rnd = Math.random();
+      if (rnd > 0.945) {
+        luxPType[i] = 2.0; luxPSize[i] = 4.8; luxC.setHex(0xffc93c); // 暖金流光大灯珠
+      } else if (rnd > 0.895) {
+        luxPType[i] = 1.0; luxPSize[i] = 3.8; luxC.setHex(Math.random() > 0.45 ? 0xff2e54 : 0x33d6ff); // 红蓝闪烁彩灯
+      } else {
+        luxPType[i] = 0.0; luxPSize[i] = 2.1; luxC.setHex(Math.random() > 0.3 ? 0x1ea845 : 0x2ecc71); // 翡翠绿光粒
+      }
+      luxPCol[i * 3] = luxC.r; luxPCol[i * 3 + 1] = luxC.g; luxPCol[i * 3 + 2] = luxC.b;
+    }
+
+    const luxPGeo = new THREE.BufferGeometry();
+    luxPGeo.setAttribute('position', new THREE.BufferAttribute(luxPPos, 3));
+    luxPGeo.setAttribute('aColor', new THREE.BufferAttribute(luxPCol, 3));
+    luxPGeo.setAttribute('aSize', new THREE.BufferAttribute(luxPSize, 1));
+    luxPGeo.setAttribute('aType', new THREE.BufferAttribute(luxPType, 1));
+
+    const luxPUniforms = {
+      uTime: { value: 0 },
+      uBeat: { value: 0 },
+      uAlpha: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) }
+    };
+    const luxPMat = new THREE.ShaderMaterial({
+      uniforms: luxPUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        attribute vec3 aColor;
+        attribute float aSize;
+        attribute float aType;
+        uniform float uTime;
+        uniform float uBeat;
+        uniform float uPixelRatio;
+        varying vec3 vColor;
+        varying float vType;
+        void main() {
+          vColor = aColor;
+          vType = aType;
+          float breath = 1.0 + sin(uTime * 1.4 + position.y * 0.25) * 0.032;
+          float beatScale = 1.0 + uBeat * (aType > 0.5 ? 0.14 : 0.05);
+          vec3 p = vec3(position.x * breath * beatScale, position.y, position.z * breath * beatScale);
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          float s = aSize * uPixelRatio * (1.0 + (aType > 0.5 ? uBeat * 0.45 : 0.0));
+          gl_PointSize = clamp(s * (95.0 / -mv.z), 1.5, 28.0);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uBeat;
+        uniform float uAlpha;
+        varying vec3 vColor;
+        varying float vType;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv);
+          if (d > 0.5) discard;
+          vec3 col = vColor;
+          float a = smoothstep(0.5, 0.12, d) * 0.85;
+          if (vType > 0.5) {
+            float flash = 0.55 + 0.45 * sin(uTime * 5.2 + vType * 9.0);
+            col += vec3(0.42, 0.36, 0.22) * flash * (0.65 + uBeat * 1.2);
+            a = smoothstep(0.5, 0.0, d);
+          }
+          gl_FragColor = vec4(col, a * uAlpha);
+        }
+      `
+    });
+    const luxParticles = new THREE.Points(luxPGeo, luxPMat);
+    luxuryGroup.add(luxParticles);
+
+    // 4. 专属树顶 3D 鎏金五角星 + 八面体金钻星核 + 黄金光环
+    const luxTopGroup = new THREE.Group();
+    luxTopGroup.position.set(0, LUX_BASE_Y + LUX_HEIGHT + 1.05, 0);
+    const starShape = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 1.45 : 0.62;
+      const a = (i / 5) * Math.PI + Math.PI / 2;
+      if (i === 0) starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    starShape.closePath();
+    const luxStarMesh = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(starShape, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 2 }),
+      new THREE.MeshStandardMaterial({ color: 0xffe066, emissive: 0xffaa00, emissiveIntensity: 1.15, metalness: 0.96, roughness: 0.1 })
+    );
+    luxStarMesh.geometry.center();
+    luxTopGroup.add(luxStarMesh);
+    const luxDiamond = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.55, 0),
+      new THREE.MeshStandardMaterial({ color: 0xfff5cc, emissive: 0xffcc33, emissiveIntensity: 1.4, metalness: 1, roughness: 0 })
+    );
+    luxTopGroup.add(luxDiamond);
+    const luxTopLight = new THREE.PointLight(0xffcc55, 16, 26);
+    luxTopGroup.add(luxTopLight);
+    luxuryGroup.add(luxTopGroup);
+
+    // 5. 底部暖金翡翠地面光晕 + 220 颗升腾金色余烬火星
+    const luxGroundCanvas = document.createElement('canvas');
+    luxGroundCanvas.width = 512; luxGroundCanvas.height = 512;
+    const lgCtx = luxGroundCanvas.getContext('2d');
+    const lgGrad = lgCtx.createRadialGradient(256, 256, 4, 256, 256, 256);
+    lgGrad.addColorStop(0.0, 'rgba(255, 215, 70, 0.52)');
+    lgGrad.addColorStop(0.32, 'rgba(34, 155, 65, 0.25)');
+    lgGrad.addColorStop(0.68, 'rgba(10, 90, 35, 0.08)');
+    lgGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+    lgCtx.fillStyle = lgGrad; lgCtx.fillRect(0, 0, 512, 512);
+    const luxGroundGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(34, 34),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(luxGroundCanvas), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    luxGroundGlow.rotation.x = -Math.PI / 2;
+    luxGroundGlow.position.y = GROUND_Y + 0.08;
+    luxuryGroup.add(luxGroundGlow);
+
+    const LUX_EMBER_COUNT = 220;
+    const luxEmberPos = new Float32Array(LUX_EMBER_COUNT * 3);
+    const luxEmberVel = [];
+    for (let i = 0; i < LUX_EMBER_COUNT; i++) {
+      const y = Math.random() * LUX_HEIGHT;
+      const rm = Math.max(0.4, (1.0 - y / LUX_HEIGHT) * LUX_RADIUS * 1.15);
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.random() * rm;
+      luxEmberPos[i * 3] = Math.cos(a) * r;
+      luxEmberPos[i * 3 + 1] = LUX_BASE_Y + y;
+      luxEmberPos[i * 3 + 2] = Math.sin(a) * r;
+      luxEmberVel.push({ vx: (Math.random() - 0.5) * 0.015, vy: 0.025 + Math.random() * 0.045, vz: (Math.random() - 0.5) * 0.015 });
+    }
+    const luxEmberGeo = new THREE.BufferGeometry();
+    luxEmberGeo.setAttribute('position', new THREE.BufferAttribute(luxEmberPos, 3));
+    const luxEmberMat = new THREE.PointsMaterial({
+      size: 0.42, map: softDotTex, color: 0xffcc44, transparent: true, opacity: 0.88,
+      depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const luxEmbers = new THREE.Points(luxEmberGeo, luxEmberMat);
+    luxuryGroup.add(luxEmbers);
+
+    /**
+     * =========================================================
      * 13. 主动画循环
      * =========================================================
      */
@@ -2738,6 +2997,7 @@
 
       state.wTree += (state.tTree - state.wTree) * 0.12;
       state.wCandyTree += (state.tCandyTree - state.wCandyTree) * 0.12;
+      state.wLuxury += (state.tLuxury - state.wLuxury) * 0.12;
       state.wHeart += (state.tHeart - state.wHeart) * 0.12;
       state.wGalaxy += (state.tGalaxy - state.wGalaxy) * 0.12;
       state.wText += (state.tText - state.wText) * 0.12;
@@ -2802,12 +3062,39 @@
       skyRing1.rotation.z = elapsed * 0.08;
       skyRing2.rotation.z = -elapsed * 0.06;
 
-      // 泡泡玛特 6 只盲盒玩偶在糖果宇宙里轻盈上下游曳与点头摆动
+      // 泡泡玛特 6 只盲盒玩偶在糖果宇宙里轻盈上下游曳与点头摆动（黑金流光树模式下柔和退场保持纯奢氛围）
+      const dollVisScale = Math.max(0.001, 1.0 - state.wLuxury * 1.15);
       for (let i = 0; i < toyDolls.length; i++) {
         const td = toyDolls[i], d = td.userData;
+        td.visible = dollVisScale > 0.03;
+        td.scale.setScalar(dollVisScale);
         td.position.y = d.baseY + Math.sin(elapsed * 1.25 + d.phase) * 0.72;
         td.rotation.y = d.baseRotY + Math.sin(elapsed * 0.65 + d.phase) * 0.28;
         td.rotation.z = Math.sin(elapsed * 0.9 + d.phase) * 0.08;
+      }
+
+      // 黑金奢华流光圣诞树实时更新（旋转、粒子呼吸、顶星闪耀、金色余烬升腾）
+      luxuryGroup.visible = state.wLuxury > 0.015;
+      if (luxuryGroup.visible) {
+        const ls = Math.max(0.001, state.wLuxury);
+        luxuryGroup.scale.setScalar(ls);
+        luxuryGroup.rotation.y = elapsed * 0.28;
+        luxTopGroup.rotation.y = -elapsed * 0.95;
+        luxDiamond.rotation.x = elapsed * 1.2;
+        luxPUniforms.uTime.value = elapsed;
+        luxPUniforms.uBeat.value = state.musicPulse;
+        luxPUniforms.uAlpha.value = ls;
+        luxEmberMat.opacity = 0.88 * ls;
+        const ep = luxEmberGeo.attributes.position.array;
+        for (let i = 0; i < LUX_EMBER_COUNT; i++) {
+          const i3 = i * 3, v = luxEmberVel[i];
+          ep[i3] += v.vx; ep[i3 + 1] += v.vy; ep[i3 + 2] += v.vz;
+          if (ep[i3 + 1] > LUX_BASE_Y + LUX_HEIGHT + 1.5) {
+            const a = Math.random() * Math.PI * 2, r = Math.random() * LUX_RADIUS * 0.9;
+            ep[i3] = Math.cos(a) * r; ep[i3 + 1] = LUX_BASE_Y + 0.2; ep[i3 + 2] = Math.sin(a) * r;
+          }
+        }
+        luxEmberGeo.attributes.position.needsUpdate = true;
       }
 
       // 高空星轨时钟指针优雅走动
@@ -2841,9 +3128,9 @@
         c.position.y = c.userData.baseY + Math.sin(elapsed * 1.8 + c.userData.phase) * 0.08;
       }
 
-      // 实时更新 2,400 颗 3D 草莓软糖珠珠（在「软糖圣诞树」「软糖大爱心」「立体告白字」下饱满显现，在「照片圣诞树」下隐身不遮挡照片！）
+      // 实时更新 2,400 颗 3D 草莓软糖珠珠（在「软糖圣诞树」「软糖大爱心」「立体告白字」下饱满显现，在「照片圣诞树」「黑金流光树」下隐身！）
       const candyVis = state.wCandyTree + state.wHeart + state.wText;
-      const maxW = Math.max(state.wTree, state.wCandyTree, state.wHeart, state.wGalaxy, state.wText);
+      const maxW = Math.max(state.wTree, state.wCandyTree, state.wLuxury, state.wHeart, state.wGalaxy, state.wText);
       const transAmt = 1.0 - maxW;
       let hb = 1.0;
       if (state.wHeart > 0.02) {
@@ -2901,10 +3188,10 @@
         }
       }
 
-      // 65 张拍立得在「照片圣诞树」下垒成树，在「软糖圣诞树/软糖大爱心/立体字」下优雅退居外环星轨（保留其中 12 张清晰环绕，绝不遮挡软糖树与大爱心！）
+      // 65 张拍立得在「照片圣诞树」下垒成树，在「软糖圣诞树/黑金流光树/软糖大爱心/立体字」下优雅退居外环星轨
       for (let i = 0; i < polaroidMeshes.length; i++) {
         const m = polaroidMeshes[i], d = m.userData;
-        const wOuter = state.wCandyTree + state.wHeart + state.wText;
+        const wOuter = state.wCandyTree + state.wLuxury + state.wHeart + state.wText;
         tmpV.set(0, 0, 0)
           .addScaledVector(d.posTree, state.wTree)
           .addScaledVector(d.posGalaxy, state.wGalaxy)
@@ -2916,8 +3203,10 @@
         } else {
           m.lookAt(camera.position);
         }
-        // 在软糖树/软糖大爱心形态下只轻盈保留 12 张代表照片漂浮外环，画面极度通透！
-        const keepInOuter = (i % 5 === 0) ? 1.0 : Math.max(0.001, 1.0 - wOuter);
+        // 在黑金流光树模式下外环保留 8 张精选照片，在软糖树/大爱心下轻盈保留 12 张，画面极度通透！
+        const keepInOuter = state.wLuxury > 0.5
+          ? ((i % 8 === 0) ? 0.85 : Math.max(0.001, 1.0 - wOuter))
+          : ((i % 5 === 0) ? 1.0 : Math.max(0.001, 1.0 - wOuter));
         const sc = (d.baseScale || 0.9) * keepInOuter * (1.0 + 0.16 * state.wGalaxy - 0.12 * state.wText);
         m.scale.setScalar(sc);
         m.visible = sc > 0.02;
@@ -3057,48 +3346,48 @@
       window.__tvcDone = false;
       recorder.start(500);
 
-      // —— 6 幕紧凑高能 31 秒真·实机 TVC 导演脚本（涵盖照片树 + 软糖树 + 软糖大爱心 + 宇宙画廊 + I♥U 满屏烟花）——
+      // —— 7 幕高能 34 秒真·实机 TVC 导演脚本（三圣诞树齐聚：照片树 + 软糖树 + 黑金流光树 + 软糖大爱心 + 宇宙画廊 + I♥U 满屏烟花）——
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const clickEl = (id) => { const el = document.getElementById(id); if (el) el.click(); };
 
-      // 0~5.5s: 步入世界 + 2.2s 高空俯冲运镜 + 65张照片圣诞树 + 活体三角钢琴飘音符 + 卡农响起
+      // 0~5.0s: 步入世界 + 2.2s 高空俯冲运镜 + 65张照片圣诞树 + 活体三角钢琴飘音符 + 卡农响起
       clickEl('enter-btn');
-      await wait(5500);
+      await wait(5000);
 
-      // 5.5~11s: 一键变形「🍬 草莓细砂糖软糖圣诞树」+ 触发钢琴乐句与星空切换展示
+      // 5.0~10.0s: 一键变形「🍬 草莓细砂糖软糖圣诞树」
       controls.autoRotateSpeed = 1.05;
       setMode('candyTree');
       playPianoPhrase([523.25, 659.25, 783.99, 1046.5, 987.77, 783.99]);
-      await wait(3200);
-      clickEl('btn-sky'); // 切极光/深黑展示星空变化
-      await wait(2300);
-
-      // 11~16s: 一键变形「💖 3D 软糖跳动大爱心」+ 切回新海诚钻石银河
-      clickEl('btn-sky');
-      clickEl('btn-sky');
-      clickEl('btn-sky'); // 回到新海诚钻石银河
-      controls.autoRotateSpeed = 0.75;
-      setMode('heart');
       await wait(5000);
 
-      // 16~20.5s: 一键展开「🌌 65张宇宙艺术画廊」
-      controls.autoRotateSpeed = 0.48;
-      setMode('galaxy');
+      // 10.0~16.0s: 全新「🌟 黑金奢华流光圣诞树」（抖音爆款黑金金属几何 + 9,000 颗 Winter Magic 流光粒子 + 金焰余烬）
+      controls.autoRotateSpeed = 0.85;
+      setMode('luxuryTree');
+      await wait(6000);
+
+      // 16.0~20.5s: 一键变形「💖 3D 软糖跳动大爱心」
+      controls.autoRotateSpeed = 0.72;
+      setMode('heart');
       await wait(4500);
 
-      // 20.5~26.5s: 终极高潮「✨ I ♥ U 立体告白字」+ 两轮连环满屏 3D 糖果烟花大爆发
+      // 20.5~24.5s: 一键展开「🌌 65张宇宙艺术画廊」
+      controls.autoRotateSpeed = 0.48;
+      setMode('galaxy');
+      await wait(4000);
+
+      // 24.5~30.0s: 终极高潮「✨ I ♥ U 立体告白字」+ 两轮连环满屏 3D 糖果烟花大爆发
       controls.autoRotateSpeed = 0.16;
       setMode('text');
-      await wait(2800);
+      await wait(2500);
       launchFullScreenCandyFireworks();
-      await wait(3200);
+      await wait(3000);
 
-      // 26.5~31.5s: 回归「🎄 照片圣诞树」+ 盛大谢幕满屏烟花收尾
+      // 30.0~34.0s: 回归「🎄 照片圣诞树」+ 盛大谢幕满屏烟花收尾
       controls.autoRotateSpeed = 0.72;
       setMode('tree');
-      await wait(1600);
+      await wait(1400);
       launchFullScreenCandyFireworks();
-      await wait(3400);
+      await wait(2600);
 
       recorder.stop();
       return await donePromise;
