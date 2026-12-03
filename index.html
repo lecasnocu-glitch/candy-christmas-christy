@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>致 Christy · 初恋樱花粉童话糖果浮空岛</title>
+  <title>送你一颗圣诞树 · 初恋樱花粉童话糖果浮空岛</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+SC:wght@300;500;700&display=swap');
 
@@ -353,7 +353,7 @@
   <!-- 开场仪式 -->
   <div id="intro-overlay">
     <div class="intro-badge">Candy Floating Island · 2026</div>
-    <h1 class="intro-title" id="intro-title">给 Christy</h1>
+    <h1 class="intro-title" id="intro-title">送你一颗圣诞树</h1>
     <p class="intro-subtitle" id="intro-subtitle">
       欢迎来到只属于你的初恋樱花粉童话糖果浮空岛——<br/>
       这里有暖窗糖果小屋、法式奶油圣诞树、软萌小猫小狗，还有漫天糖果烟花
@@ -364,7 +364,7 @@
   <!-- 左上角标题 -->
   <header class="top-header">
     <h1>CANDY WONDERLAND</h1>
-    <div class="to-line" id="header-to-line">To: Christy ✦ 愿你的冬天住在童话糖果岛里</div>
+    <div class="to-line" id="header-to-line">送你一颗圣诞树 ✦ 愿你的冬天住在童话糖果岛里</div>
   </header>
 
   <!-- 右上角工具条 -->
@@ -408,7 +408,7 @@
     <div class="candy-card">
       <button class="modal-close" data-close="letter-modal">×</button>
       <div class="card-tag">CANDY ISLAND LETTER</div>
-      <div class="card-heading" id="letter-heading">致 Christy：</div>
+      <div class="card-heading" id="letter-heading">送你一颗圣诞树：</div>
       <div class="card-body" id="letter-body">我一直想为你建一座小小的童话世界：
 有亮着暖黄色灯光的糖果小屋、飘着棉花糖云朵的粉蓝天空，
 有一棵挂满夹心马卡龙、拐杖糖和星光的奶油圣诞树，
@@ -448,12 +448,12 @@
   <div class="modal-backdrop" id="custom-modal">
     <div class="candy-card">
       <button class="modal-close" data-close="custom-modal">×</button>
-      <div class="card-tag">CUSTOMIZE FOR CHRISTY</div>
+      <div class="card-tag">CUSTOMIZE YOUR GIFT</div>
       <div class="card-heading">定制专属童话告白</div>
       <div class="custom-form">
         <div>
-          <label for="input-to">TA 的名字 / 称呼</label>
-          <input id="input-to" type="text" placeholder="例如：Christy" />
+          <label for="input-to">标题 / 称呼</label>
+          <input id="input-to" type="text" placeholder="例如：送你一颗圣诞树" />
         </div>
         <div>
           <label for="input-text3d">3D 粒子立体告白字（建议 1~10 个字）</label>
@@ -516,7 +516,7 @@
       snowVisible: true,
       gestureEnabled: false,
       cleanMode: false,
-      recipient: 'Christy',
+      recipient: '送你一颗圣诞树',
       sender: '一直为你心动的人',
       text3d: 'I ♥ U',
       letter: document.getElementById('letter-body').textContent
@@ -532,9 +532,10 @@
     }
 
     function applyPersonalization() {
-      document.getElementById('intro-title').textContent = `给 ${state.recipient}`;
-      document.getElementById('header-to-line').textContent = `To: ${state.recipient} ✦ 愿你的冬天住在童话糖果岛里`;
-      document.getElementById('letter-heading').textContent = `致 ${state.recipient}：`;
+      const isDefaultPhrase = state.recipient === '送你一颗圣诞树';
+      document.getElementById('intro-title').textContent = isDefaultPhrase ? '送你一颗圣诞树' : state.recipient;
+      document.getElementById('header-to-line').textContent = `${state.recipient} ✦ 愿你的冬天住在童话糖果岛里`;
+      document.getElementById('letter-heading').textContent = `${state.recipient}：`;
       document.getElementById('letter-body').textContent = state.letter;
       document.getElementById('letter-sign').textContent = `—— ${state.sender} 🍭`;
     }
@@ -2015,7 +2016,7 @@
     const BLIND_BOX_GIFTS = [
       {
         color: 0xff9ec7, ribbon: 0xfff8fb, icon: '🎹',
-        title: 'Christy 独奏会 VIP 终身第一排门票',
+        title: '音乐会 VIP 终身第一排门票',
         desc: '【座位号：离你最近的第 1 排正中央】\n无论未来你在多大的音乐厅登台演奏，我都想捧着一束樱花粉玫瑰，在台下为你鼓最响的掌！',
         chords: [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99]
       },
@@ -2047,7 +2048,7 @@
       {
         color: 0xffc6e0, ribbon: 0xffe594, icon: '💌',
         title: '88 个黑白键的秘密乐谱情书',
-        desc: '88 个黑白琴键能奏出世间万千动人旋律，而我的心跳，只为你指尖落下的节拍而悄悄加速。圣诞快乐，Christy！',
+        desc: '88 个黑白琴键能奏出世间万千动人旋律，而我的心跳，只为你指尖落下的节拍而悄悄加速。圣诞快乐！',
         chords: [440.0, 523.25, 659.25, 880.0, 783.99, 659.25]
       }
     ];
@@ -2092,17 +2093,17 @@
      */
     const DEFAULT_MEMORIES = [
       { title: '樱雪水晶钢琴', caption: '如果冬天有声音，一定是你在樱花雪里弹奏的温柔琴声', date: 'CRYSTAL PIANO', c1: '#522546', c2: '#ff9ec7', icon: '🎹', photoUrl: './art1.jpg' },
-      { title: '圣诞小布偶', caption: '戴着粉色圣诞帽的小奶猫，代我祝 Christy 圣诞快乐！', date: 'CUTE KITTEN', c1: '#522546', c2: '#ff9ec7', icon: '🐱', photoUrl: './cat1.jpg' },
+      { title: '圣诞小布偶', caption: '戴着粉色圣诞帽的小奶猫，代我祝你圣诞快乐！', date: 'CUTE KITTEN', c1: '#522546', c2: '#ff9ec7', icon: '🐱', photoUrl: './cat1.jpg' },
       { title: '琴键落樱', caption: '88 个黑白琴键落在樱花与微光里，像极了你弹琴时的模样', date: 'SAKURA KEYS', c1: '#4d2740', c2: '#ffb8d9', icon: '🌸', photoUrl: './art2.jpg' },
       { title: '听琴小白猫', caption: '趴在黑白琴键旁认真听你演奏的小奶猫，是我的云端替身', date: 'PIANO KITTY', c1: '#352b54', c2: '#9ee2ff', icon: '🐾', photoUrl: './art3.jpg' },
       { title: '棉花糖比熊', caption: '软绵绵的小比熊围着草莓围巾，像极了冬天的甜美云朵', date: 'FLUFFY PUPPY', c1: '#352b54', c2: '#9ee2ff', icon: '🐶', photoUrl: './dog1.jpg' },
-      { title: '贝雷帽琴童', caption: '戴着粉色画家贝雷帽的小奶狗，陪艺术生 Christy 一起发光', date: 'ARTIST PUPPY', c1: '#3e2252', c2: '#d8baff', icon: '🎨', photoUrl: './art4.jpg' },
+      { title: '贝雷帽琴童', caption: '戴着粉色画家贝雷帽的小奶狗，陪你一起发光', date: 'ARTIST PUPPY', c1: '#3e2252', c2: '#d8baff', icon: '🎨', photoUrl: './art4.jpg' },
       { title: '云端星海钢琴', caption: '愿你的每一段乐章，都能像童话一样飞向云端与星河', date: 'CLOUD CONCERTO', c1: '#2b3e52', c2: '#9ee2ff', icon: '☁️', photoUrl: './art5.jpg' },
       { title: '拐杖糖小猫', caption: '抱着粉白拐杖糖的小金渐层：把最甜的糖果都分给你', date: 'CANDY CAT', c1: '#57283e', c2: '#ffb8d9', icon: '🍬', photoUrl: './cat2.jpg' },
       { title: '莫奈冬日乐章', caption: '玫瑰、烛光与乐谱，所有浪漫的艺术品都不及你万分之一', date: 'MONET WINTER', c1: '#522546', c2: '#ffe594', icon: '🌹', photoUrl: './art6.jpg' },
       { title: '圣诞小柯基', caption: '窝在粉色糖果篮里笑眯眯的小柯基，愿你每天都这么开心', date: 'HAPPY CORGI', c1: '#3e2252', c2: '#d8baff', icon: '🎀', photoUrl: './dog2.jpg' },
       { title: '五线谱糖果城', caption: '用金色五线谱搭起一座泡泡玛特童话糖果城堡送给你', date: 'CANDY CASTLE', c1: '#4d2740', c2: '#ffbfa8', icon: '🏰', photoUrl: './art7.jpg' },
-      { title: '星光八音盒', caption: '愿这首写给 Christy 的冬日卡农，岁岁年年永不散场', date: 'MUSIC BOX', c1: '#52223e', c2: '#ff9ec7', icon: '✨', photoUrl: './art8.jpg' }
+      { title: '星光八音盒', caption: '愿这首冬日卡农，岁岁年年永不散场', date: 'MUSIC BOX', c1: '#52223e', c2: '#ff9ec7', icon: '✨', photoUrl: './art8.jpg' }
     ];
 
     const polaroidMeshes = [];
@@ -2125,20 +2126,32 @@
     function createUploadedPolaroidCanvas(img, caption) {
       const c = document.createElement('canvas'); c.width = 512; c.height = 600;
       const ctx = c.getContext('2d');
-      // 哑光柔奶白相纸边框 + 精致香槟金艺术细描边
-      ctx.fillStyle = '#f2e6ec'; ctx.fillRect(0, 0, 512, 600);
-      ctx.strokeStyle = 'rgba(224, 184, 130, 0.85)';
+      // 奶油象牙白渐变高定相纸 + 双层香槟金画框，极致衬托人物肤色与通透感
+      const bgGrad = ctx.createLinearGradient(0, 0, 512, 600);
+      bgGrad.addColorStop(0, '#fffafc');
+      bgGrad.addColorStop(1, '#f6eaf1');
+      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, 512, 600);
+      ctx.strokeStyle = 'rgba(232, 194, 138, 0.92)';
       ctx.lineWidth = 6;
       ctx.strokeRect(8, 8, 496, 584);
       const boxW = 456, boxH = 442, imgR = img.width / img.height, boxR = boxW / boxH;
       let sx = 0, sy = 0, sw = img.width, sh = img.height;
       if (imgR > boxR) { sw = img.height * boxR; sx = (img.width - sw) / 2; }
       else { sh = img.width / boxR; sy = (img.height - sh) / 2; }
+      ctx.save();
+      ctx.filter = 'brightness(1.04) contrast(1.03) saturate(1.06)';
       ctx.drawImage(img, sx, sy, sw, sh, 28, 28, boxW, boxH);
-      ctx.strokeStyle = 'rgba(224, 184, 130, 0.45)';
+      ctx.restore();
+      // 极轻暖粉柔光边缘压角，突出照片中心主角
+      const vig = ctx.createRadialGradient(256, 249, 140, 256, 249, 310);
+      vig.addColorStop(0, 'rgba(255, 248, 252, 0.04)');
+      vig.addColorStop(1, 'rgba(255, 224, 238, 0.08)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(28, 28, boxW, boxH);
+      ctx.strokeStyle = 'rgba(232, 194, 138, 0.58)';
       ctx.lineWidth = 2;
       ctx.strokeRect(28, 28, boxW, boxH);
-      ctx.fillStyle = '#523244'; ctx.font = '500 22px "Noto Serif SC", serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#5c384b'; ctx.font = '500 22px "Noto Serif SC", serif'; ctx.textAlign = 'center';
       ctx.fillText(caption || 'OUR SWEET MEMORY 🎀', 256, 536);
       return c;
     }
@@ -2147,12 +2160,12 @@
     // 核心主角：65 张香槟金边高清哑光拍立得垒成的 3D 照片圣诞树！
     // 按 8 层黄金圆锥螺旋优雅堆叠，支持变形为「照片爱心」「宇宙画廊」「I ♥ U 星环」
     // =========================================================
-    // 12 张高清写真各生成 1 份共享材质（低显存、秒加载、零反光）
+    // 12 张高清写真各生成 1 份共享材质（低显存、秒加载、零反光、通透提亮衬托人物）
     const sharedPhotoMats = DEFAULT_MEMORIES.map((mem) => {
       const fallbackCanvas = createPolaroidCanvas(mem);
       const tex = new THREE.CanvasTexture(fallbackCanvas);
       tex.colorSpace = THREE.SRGBColorSpace;
-      const mat = new THREE.MeshBasicMaterial({ map: tex, color: 0xece6ea, side: THREE.DoubleSide, toneMapped: false });
+      const mat = new THREE.MeshBasicMaterial({ map: tex, color: 0xfcf7f9, side: THREE.DoubleSide, toneMapped: false });
 
       if (mem.photoUrl) {
         const img = new Image();
@@ -2548,7 +2561,7 @@
     document.querySelectorAll('.modal-backdrop').forEach((bg) => bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); }));
 
     document.getElementById('btn-save-custom').addEventListener('click', () => {
-      state.recipient = document.getElementById('input-to').value.trim() || 'Christy';
+      state.recipient = document.getElementById('input-to').value.trim() || '送你一颗圣诞树';
       state.text3d = document.getElementById('input-text3d').value.trim() || 'I ♥ U';
       state.sender = document.getElementById('input-from').value.trim() || '一直为你心动的人';
       state.letter = document.getElementById('input-msg').value.trim() || state.letter;
@@ -2561,7 +2574,7 @@
       url.searchParams.set('text', document.getElementById('input-text3d').value.trim() || state.text3d);
       url.searchParams.set('from', document.getElementById('input-from').value.trim() || state.sender);
       url.searchParams.set('msg', document.getElementById('input-msg').value.trim() || state.letter);
-      try { await navigator.clipboard.writeText(url.toString()); showToast('🔗 专属链接已复制，快发给 Christy 吧！'); }
+      try { await navigator.clipboard.writeText(url.toString()); showToast('🔗 专属链接已复制，快发给 TA 吧！'); }
       catch { showToast('参数已就绪，可直接复制链接分享'); }
     });
 
@@ -2653,7 +2666,7 @@
         if (pianoHit.length > 0) {
           playPianoPhrase([523.25, 659.25, 783.99, 1046.5, 987.77, 880.0, 783.99, 659.25]);
           spawnCandyExplosion(new THREE.Vector3(9.6, GROUND_Y + 4.5, -1.6), 24, 0.85);
-          showToast('🎹 为 Christy 奏响专属粉色三角钢琴浪漫乐章 ✦');
+          showToast('🎹 为你奏响专属粉色三角钢琴浪漫乐章 ✦');
           return;
         }
 
